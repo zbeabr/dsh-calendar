@@ -69,6 +69,9 @@ cal-app/build.sh /tmp/check.app     # 通用二进制，双架构，失败会 wr
 5. **不许改测试来迁就代码。** 用例是规格。确实规格错了，先说明理由。
 6. **一次只做一条，一个 commit。** 三条混在一个 diff 里，出问题无法归因。commit message 用中文说清「修了什么现象」，不要 `fix bug`。
 7. **不用 `git add -f` 加 `.git/info/exclude` 里的文件**（未授权公开的本地材料）。
+8. **不把真实身份与凭据推上去**。这是公开仓库：真实邮箱、Apple ID、专用密码、密钥、
+   含用户名的绝对路径，一旦推上去历史里就删不掉了。推送守卫会拦，但别指望它——
+   提交前自己跑 `scripts/privacy-scan.sh --staged`。详见 `docs/privacy.md`。
 
 ## 4. 修 bug 的固定动作
 
@@ -140,3 +143,19 @@ gh release create v1.3.2 dist/dsh-cal-1.3.2-macos.zip --notes-file dist/notes-1.
 ```
 
 `SKIP_TEST=1` / `ALLOW_DIRTY=1` 只用于「验证打包流程本身」，**不许用它们产出的包发版**。
+
+## 12. 隐私与凭据
+
+完整规则在 **`docs/privacy.md`**，这里只放你会立刻用到的三件事：
+
+```bash
+scripts/privacy-scan.sh --staged    # 提交前（认形态：密码、邮箱、本机路径、证书）
+scripts/privacy-scan.sh             # 推送前（未上远端的提交）；钩子也会自动跑
+scripts/privacy-scan.sh --tree      # 审计已入库内容（只读）
+```
+
+- 真实账号一律写成 `you@example.com` / `<你的账号>`，真实路径写 `$HOME`。
+- 误报在该行加 `privacy-ok: 理由`。豁免是给测试样例的，不是给「懒得改」的。
+- **已公开的存量不要 rewrite 历史**：`CHANGELOG.md` 里两处 `/Users/<用户名>` 路径、
+  提交者邮箱都是已知且接受的。force push 违反红线 1，破坏比泄露更大。
+

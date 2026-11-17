@@ -25,6 +25,17 @@ config.json
 pending.json
 calendars.json
 
+# ── 凭据与密钥：任何情况下都不要入库（规则见 docs/privacy.md）
+.env
+.env.*
+*.p12
+*.pfx
+*.key
+*.pem
+*.mobileprovision
+id_rsa*
+id_ed25519*
+
 # ── 编辑器
 .vscode/
 .idea/
