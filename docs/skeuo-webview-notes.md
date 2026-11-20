@@ -404,6 +404,10 @@ GLASS MARKED+0.2   string="nihao" marked=true  placeholderHidden=false
 
 ## 第十三轮：外观联动 Dock 图标 / 设置页整合（2026-11-09，build 30）
 
+> **已废弃（build 52，2026-11-21）**：拟物图标整体砍掉，两种外观共用 `AppIcon.icns`。
+> 本节仅作历史记录，**不要照着它重建**。`cal-app/make-skeuo-icon.sh`、
+> `cal-app/web/icon-skeuo-1024.png`、`AppIconSkeuo.icns` 已删除，`applyAppIcon()` 已移除。
+
 改 `cal-app/App.swift`、`cal-app/build.sh`、`cal-app/Info.plist`；
 新增 `cal-app/make-skeuo-icon.sh`、`cal-app/web/icon-skeuo-1024.png`、
 `CHANGELOG.md`。后端、玻璃模式绘制、产品写入/删除链路、`dist/` 历史包均未改。

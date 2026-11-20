@@ -76,7 +76,7 @@ Anything unrecognised is reported as an error instead of being guessed. **A wron
 
 ## Two appearances
 
-Same app, two faces. The default is Liquid Glass (the screenshot at the top). **Settings (`⌘,`) → Appearance → Full skeuomorphic** swaps the window for a brass panel with wooden planks hung on hemp rope. The switch only stores a preference and swaps the Dock icon; it applies when you return to the main window. Both faces share the same parser and the same events, so nothing moves when you flip between them.
+Same app, two faces. The default is Liquid Glass (the screenshot at the top). **Settings (`⌘,`) → Appearance → Full skeuomorphic** swaps the window for a brass panel with wooden planks hung on hemp rope. The switch only stores a preference and applies when you return to the main window; the app icon stays the same for both faces. Both faces share the same parser and the same events, so nothing moves when you flip between them.
 
 <p align="center">
   <img src="docs/screenshots/skeuo-hero.png" width="640" alt="Skeuomorphic appearance: brass panel, green phosphor input screen, six recognition lamps, wooden planks on rope">

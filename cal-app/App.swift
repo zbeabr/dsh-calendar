@@ -1157,7 +1157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextFieldDelegate, N
         光圈：⌘⇧G（或设置里「输入框光圈」）在卡片外面绕一圈彩色辉光，
               颜色同一套、慢慢转；敲字和模型在想办法时会亮一下。
         这两样都在「日历 → 设置…（⌘,）」里能开关，状态记在本机。
-        外观：设置里还有「全拟物外观」开关，界面和 Dock 图标一起换；
+        外观：设置里还有「全拟物外观」开关，只换界面，图标始终是同一枚；
               拨完回到主界面生效，避免设置页填到一半被换掉。
 
         识别靠本机规则：先按词表切出日期、时刻、地点、标签，再把剥掉这些片段后剩下的部分当标题。断网也能用。
@@ -1866,7 +1866,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextFieldDelegate, N
         root.addSubview(privacy)
     }
 
-    /// 设置页底部的外观开关。外观这一项只记偏好 + 换 Dock 图标，
+    /// 设置页底部的外观开关。外观这一项只记偏好，
     /// 界面等回到主界面再切（见 settingsAppearanceChanged / buildMain），
     /// 否则用户还在填账号密码，设置页会「啪」地消失。
     private func buildAppearanceSection(in root: NSView) {
@@ -2003,12 +2003,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTextFieldDelegate, N
         return row
     }
 
-    /// 设置页里的外观开关：只存偏好 + 换 Dock 图标，不立刻替换 contentView。
+    /// 设置页里的外观开关：只存偏好，不立刻替换 contentView。
     /// 界面在 buildMain() 回到主界面时生效；状态栏给一句明确提示。
+    /// 图标不跟着换：两种外观共用同一枚 AppIcon.icns（拟物版那枚已废弃）。
     @objc private func settingsAppearanceChanged(_ sender: SoftSwitch) {
         skeuoMode = sender.on
         UserDefaults.standard.set(sender.on ? "skeuo" : "glass", forKey: "appearanceStyle")
-        applyAppIcon()
         setupStatus?.stringValue = sender.on
             ? "已切到全拟物外观，回到主界面生效。"
             : "已切到 Liquid Glass 外观，回到主界面生效。"
@@ -5527,7 +5527,7 @@ extension AppDelegate: WKScriptMessageHandler, WKNavigationDelegate {
 
     @objc func toggleAppearance() { setAppearance(!skeuoMode) }
 
-    /// 外观设置的唯一出口：存盘、换图标、应用界面。
+    /// 外观设置的唯一出口：存盘、应用界面。
     /// 用户入口已改成「设置… → 外观」；这个 selector 保留给自检脚本。
     func setAppearance(_ skeuo: Bool) {
         skeuoMode = skeuo
@@ -5536,8 +5536,7 @@ extension AppDelegate: WKScriptMessageHandler, WKNavigationDelegate {
     }
 
     func applyAppearance() {
-        applyAppIcon()
-        // 设置页开着时只换图标，别替换 contentView —— 否则设置页会瞬间消失。
+        // 设置页开着时不替换 contentView —— 否则设置页会瞬间消失，等回主界面再切。
         guard !settingsVisible else { return }
         // 拟物模式把系统红绿灯收起来，HTML 里那组旧版立体灯是唯一的一组
         for kind: NSWindow.ButtonType in [.closeButton, .miniaturizeButton, .zoomButton] {
@@ -5556,34 +5555,6 @@ extension AppDelegate: WKScriptMessageHandler, WKNavigationDelegate {
             skeuoSyncTimer?.invalidate()
             skeuoSyncTimer = nil
             window?.contentView = shell
-        }
-    }
-
-    /// Dock / ⌘Tab / 应用切换器里的图标随外观一起换。
-    ///
-    /// 边界：Finder 里那个静态图标由 Info.plist 的 CFBundleIconFile 决定，
-    /// 运行时改不了（改 bundle 内资源会破坏签名），恒为玻璃版 AppIcon.icns。
-    /// 这里换的是运行时的 NSApp.applicationIconImage。
-    private func applyAppIcon() {
-        let name = skeuoMode ? "AppIconSkeuo" : "AppIcon"
-        guard let url = Bundle.main.url(forResource: name, withExtension: "icns") else {
-            probeLog("ICON ERROR missing resource=\(name).icns")
-            return
-        }
-        guard let image = NSImage(contentsOf: url) else {
-            probeLog("ICON ERROR unreadable=\(url.path)")
-            return
-        }
-        NSApp.applicationIconImage = image
-        if ProcessInfo.processInfo.environment["DSH_CAL_ICONPROBE"] == "1" {
-            let legacy = NSApp.mainMenu?.items.contains { item in
-                item.submenu?.items.contains {
-                    $0.title.contains("切换到") && $0.title.contains("外观")
-                } ?? false
-            } ?? false
-            probeLog("ICON skeuoMode=\(skeuoMode) resource=\(name).icns "
-                + "size=\(image.size.width)x\(image.size.height) "
-                + "applied=\(NSApp.applicationIconImage != nil) legacyMenuItem=\(legacy)")
         }
     }
 
