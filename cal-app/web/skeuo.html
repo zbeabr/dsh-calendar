@@ -23,6 +23,22 @@ body{
   color:#2b2822;
   -webkit-font-smoothing:antialiased;
   overflow:auto;
+  /* 这是一块界面，不是文档：整页禁止拖选。
+     否则在窗口任意处按下拖动（拖木板的绳子、点标题栏想移动窗口）都会选中网页文本，
+     系统强调色会把「新建日程」、六盏灯、placeholder 全糊成一片粉红横带，
+     而且松开后不会自己消失——看起来就像界面坏了。 */
+  -webkit-user-select:none;
+  user-select:none;
+}
+/* 真正的输入控件要能选中、能放光标，否则打字和全选删除都不正常 */
+input,textarea,[contenteditable]{
+  -webkit-user-select:text;
+  user-select:text;
+}
+/* 输入框内选中自己文字时的底色：跟着木绿屏走，不用系统强调色 */
+input::selection,textarea::selection{
+  background:rgba(126,166,92,.42);
+  color:#0d1a0c;
 }
 /* ---------- 桌面 ---------- */
 .menubar{
