@@ -809,12 +809,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
 .plank-area{flex:1 0 auto!important;min-height:0!important;overflow:visible!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   background:linear-gradient(180deg,rgba(58,55,51,.55) 0%,rgba(40,38,35,.78) 100%)!important;
-  /* 顶部留够一段：第一块木板上边要能看见绳子从铜杆后面垂下来，
-     不留这段，第一块板就像直接焊在杆上。
-     底部更要留够：6 条日程时整页只比窗口高 47px，滚一下就到头，
+  /* 顶部只留一小段：原先是 32px，光是「空着」就占掉将近半块木板的高度，
+     第一块板看着像被吊在杆子下面很远的地方（用户实机指出）。收到 18px，
+     绳子从铜杆后垂下来那 18px 仍然看得见，板子也不会像焊在杆上。
+     底部要留够：6 条日程时整页只比窗口高 47px，滚一下就到头，
      手感是「根本没得滚」，最后一块还被底部雾层压掉半截。
      留 140px，末块能滚到雾层之上，可滚距离也短得合理。 */
-  padding-top:32px!important;padding-bottom:140px!important}
+  padding-top:18px!important;padding-bottom:140px!important}
 /* 只隔离布局，不做 paint 裁剪：木板摆动时会转出自己的格子，
    裁掉的话边缘和阴影会被切出一条直边。 */
 .slot{contain:layout;transform:none}
