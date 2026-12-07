@@ -673,6 +673,17 @@ function parseInlinePlace(text) {
     const match = hits[i];
     const phrase = match[1];
     let end = landmarkEnd(phrase);
+    // 「在图书馆吃半小时肯德基」：时长已经进入活动描述，不能跨过去把餐名并进地点。
+    // 只在时长前确实找到地点时收窄，保留「在肯德基吃半小时早餐」等正常地点。
+    const duration = parseDuration(phrase);
+    if (duration) {
+      const boundary = phrase.indexOf(duration.matched);
+      if (boundary > 0 && end > boundary) {
+        const beforeDuration = phrase.slice(0, boundary);
+        const placeEnd = landmarkEnd(beforeDuration) || CAMPUS_BUILDING.exec(beforeDuration)?.[0].length;
+        if (placeEnd >= 2) end = placeEnd;
+      }
+    }
     // 「在教三201交作业」：LANDMARKS 里没有「教三」，靠校园建筑写法补上
     if (end < 2) {
       const building = CAMPUS_BUILDING.exec(phrase);
