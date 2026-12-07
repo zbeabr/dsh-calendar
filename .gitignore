@@ -33,11 +33,8 @@ calendars.json
 # ── 发行打包产物
 dist/
 
-# ── iOS：工程文件要入库，构建产物和签名文件不要
-ios/**/DerivedData/
-ios/**/build/
-ios/**/xcuserdata/
-ios/**/*.xcuserstate
-ios/**/.swiftpm/
-ios/**/*.ipa
-ios/**/*.mobileprovision
+# ── iOS：整个目录不进公开仓库
+# iOS 版不开源，代码、Xcode 工程、设计资料都不放这个库（另开私有仓库）。
+# 这条也挡新增文件被顺手 `git add .` 带进来；已跟踪的旧文件要靠 `git rm` 清。
+ios/
+research/ios-*/
