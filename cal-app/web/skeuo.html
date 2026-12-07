@@ -89,7 +89,10 @@ input::selection,textarea::selection{
   /* 两种外观都锁死在同一套混合里：拉丝纹理的 overlay 只和本元素自己的渐变混。
      若只在玻璃模式加 isolation，开关前后金属像素就会变（用户说的「材质变了」）。 */
   isolation:isolate;
-  border-radius:9px 9px 0 0;
+  /* 圆角必须跟系统窗口圆角同半径：之前写 9px，系统裁出来约 16px，
+     两条弧不重合，弧里夹一圈月牙形金属 —— 这就是「圆角做得不好」。
+     改 16px 后网页弧与窗口弧重合，只剩一条边。 */
+  border-radius:16px 16px 0 0;
   border:1px solid #4a4a4a;border-bottom:none;
   background:
     linear-gradient(180deg,rgba(255,255,255,.20) 0 1px,transparent 1px),
@@ -823,6 +826,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
 /* 上半块吸顶：页面滚动时它原地不动，木板从下面滑过。
    z-index 要高过底部雾层(5)，否则滚上来的木板会盖住输入区。 */
 .chrome{flex:none!important;position:sticky!important;top:0!important;z-index:20!important}
+/* 窗框厚度试过又被用户否了：加了一圈「外暗内亮」的框沿之后，窗口边缘看着像
+   压了一道粗阴影（原话「阴影好像有点太重了，还是原来的好」）。窗口边界维持
+   金属面自带的 1px border，不再另画覆盖层。圆角 16px 保留。 */
 /* 列表底部雾层：现在页面整体滚动，它得钉在视口底部而不是文档底部 */
 .app-window::after{content:"";position:fixed;left:0;right:0;bottom:0;height:46px;z-index:5;
   pointer-events:none;background:linear-gradient(180deg,rgba(45,43,40,0),rgba(45,43,40,.97))}
