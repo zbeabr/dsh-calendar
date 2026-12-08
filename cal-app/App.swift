@@ -5674,7 +5674,15 @@ extension AppDelegate: WKScriptMessageHandler, WKNavigationDelegate {
             holder.wantsLayer = true
             holder.layer?.backgroundColor = NSColor.clear.cgColor
             glass.contentView = holder
-            if #available(macOS 27.0, *) { glass.effectIsInteractive = true }
+            // `effectIsInteractive` 是 macOS 27 SDK 才有的属性。只写 `#available(macOS 27.0, *)`
+            // 挡不住这个坑：`#available` 管的是**运行期**，编译期照样要求那个符号存在，
+            // 于是拿 macOS 26 SDK 的 Xcode 一编就报「has no member」（CI 就挂在这）。
+            // 改成按 selector 探测 + KVC 赋值：旧 SDK 上没有这个符号也能编过去，
+            // 到了真有这个属性的系统上，行为和直接赋值完全一致（实测 responds=true、写入后取值 1）。
+            if #available(macOS 27.0, *),
+               glass.responds(to: Selector(("setEffectIsInteractive:"))) {
+                glass.setValue(true, forKey: "effectIsInteractive")
+            }
             glass.autoresizingMask = [.width, .height]
             glass.isHidden = !liquidBackdrop
             container.addSubview(glass)

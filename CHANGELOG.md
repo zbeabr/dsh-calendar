@@ -4,6 +4,50 @@
 
 ---
 
+## [未发布 · 本地] CI 的 App 编译步骤修好了 — 2026-12-07（build 57）
+
+**现象**：GitHub 上每条推送都有一条失败通知，失败的是 `编译 App（macOS 14 / 双架构）`
+这一步，报 `App.swift:5677: error: value of type 'NSGlassEffectView' has no member
+'effectIsInteractive'`。用例、发行包自检两个 job 一直是绿的，所以失败跟逻辑无关，只跟编译环境有关。
+
+### 根因
+
+`glass.effectIsInteractive = true` 被写成了 `if #available(macOS 27.0, *) { … }`。
+**`#available` 只管运行期，编译期照样要求那个符号存在** —— `effectIsInteractive`
+是 macOS 27 SDK 才引入的属性，CI 的 Xcode 带的是 macOS 26 SDK，编到这一行就是
+「没有这个成员」，直接中止。
+
+本机之前看不出来，是因为本机 Xcode 带的是 macOS 27.2 SDK，符号在，编得过。
+
+### 改了什么
+
+```swift
+if #available(macOS 27.0, *),
+   glass.responds(to: Selector(("setEffectIsInteractive:"))) {
+    glass.setValue(true, forKey: "effectIsInteractive")
+}
+```
+
+按 selector 探测 + KVC 赋值：旧 SDK 里没有这个符号也能编过去；到了真有这个属性的系统上，
+行为和直接赋值一致。
+
+### 验证
+
+- **先在本机复现了 CI 的错误**：用 `MacOSX26.5.sdk` 编译，得到一模一样的
+  `error: value of type 'NSGlassEffectView' has no member 'effectIsInteractive'`（exit 1）。
+- 改后用同一套 SDK 编 `arm64` 与 `x86_64` 两个 target，都是 `EXIT=0 / 0 errors`，
+  `lipo -create` 合成成功，`lipo -archs` 输出 `x86_64 arm64`。
+- KVC 那条路径在 macOS 27.2 上实测可用：`responds(to: setEffectIsInteractive:)` 为 `true`，
+  `setValue(true, forKey:)` 之后取值为 `1`。
+- `npm run verify` 全绿（后端 21/21、界面 9/9、版本号 1.3.2 build 57）。
+- 已装机 `~/Applications/DSH 日历.app`，`codesign --verify --strict` 通过。
+
+### 未验证
+
+GitHub 上的那次 CI 运行要等这笔推上去才会重跑，本文写的时候还没看到绿勾。
+
+---
+
 ## [未发布 · 本地] 地点与时长之间夹着菜名时，地点不再丢 — 2026-12-07（build 56）
 
 **现象**：「明天上午十点在图书馆吃半小时肯德基」整串被当成标题（标题变成
